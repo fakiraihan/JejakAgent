@@ -1,0 +1,57 @@
+name: jejakagent
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: jejakagent-backend:local
+    ports:
+      - "8001:8000"
+    environment:
+      PYTHONPATH: /app/backend
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-sec-foundation:8b-gpu}
+      LLM_FORCED_PROVIDER: ${LLM_FORCED_PROVIDER:-ollama}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-2.5-flash}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_MODEL: ${GROQ_MODEL:-groq/compound}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_SETTINGS_PATH: ../data/llm_settings.json
+      ABUSECH_API_KEY: ${ABUSECH_API_KEY:-}
+      ALIENVAULT_OTX_API_KEY: ${ALIENVAULT_OTX_API_KEY:-}
+      GREYNOISE_API_KEY: ${GREYNOISE_API_KEY:-}
+      VIRUSTOTAL_API_KEY: ${VIRUSTOTAL_API_KEY:-}
+      DEEPLOG_MODEL_PATH: models/general/DeepLog.pt
+      DEEPLOG_VOCAB_PATH: models/general/DeepLog.pkl
+      WINDOWS_SYSMON_DEEPLOG_MODEL_PATH: models/lmd_enriched/DeepLog.pt
+      WINDOWS_SYSMON_DEEPLOG_VOCAB_PATH: models/lmd_enriched/DeepLog.pkl
+      WINDOWS_EVTX_DEEPLOG_MODEL_PATH: models/windows_evtx/DeepLog.pt
+      WINDOWS_EVTX_DEEPLOG_VOCAB_PATH: models/windows_evtx/DeepLog.pkl
+      LMD_ENRICHED_DEEPLOG_MODEL_PATH: models/lmd_enriched/DeepLog.pt
+      LMD_ENRICHED_DEEPLOG_VOCAB_PATH: models/lmd_enriched/DeepLog.pkl
+      LINUX_LOG_DEEPLOG_MODEL_PATH: models/linux_log/DeepLog.pt
+      LINUX_LOG_DEEPLOG_VOCAB_PATH: models/linux_log/DeepLog.pkl
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./models:/app/models:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+    image: jejakagent-frontend:local
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
