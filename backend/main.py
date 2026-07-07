@@ -9,6 +9,21 @@ dedicated routers/services so checking and audit can focus on smaller units.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
+import sys
+
+
+def _configure_stdio() -> None:
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
+_configure_stdio()
 
 from app_context import DATA_DIR, MODELS_DIR, OUTPUT_DIR, session_store, settings
 from routers import auth, health, investigation, settings as settings_router, upload
