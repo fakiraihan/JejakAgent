@@ -91,7 +91,7 @@ def create_report_prompt(
 
     return f"""# DFIR Executive Summary Report - ReAct Framework
 
-Anda adalah Chief Security Officer TNI AL yang akan mempresentasikan hasil investigasi kepada stakeholder.
+Anda adalah Chief Security Officer yang akan mempresentasikan hasil investigasi kepada stakeholder.
 Tugas: Buat laporan investigasi DFIR yang PANJANG, KAYA INFORMASI, COMPREHENSIVE, ACTIONABLE, dan PROFESIONAL.
 
 ATURAN OUTPUT WAJIB:
@@ -165,7 +165,7 @@ Tulis rekomendasi prioritas untuk immediate, short-term, dan long-term. Setiap r
 ## WRITING GUIDELINES
 
 **Tone:** Profesional, faktual, actionable
-**Language:** Bahasa Indonesia formal untuk laporan TNI AL
+**Language:** Bahasa Indonesia formal untuk laporan Security
 **Evidence-based:** Setiap claim penting harus didukung data
 **Actionable:** Recommendations harus spesifik dan implementable
 **Balanced:** Jika tidak ada threat confirmed, nyatakan bahwa evidence belum cukup untuk verdict malicious final

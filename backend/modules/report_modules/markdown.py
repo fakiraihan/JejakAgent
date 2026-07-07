@@ -65,12 +65,19 @@ def to_markdown(report: Dict[str, Any]) -> str:
     lines.append("")
     lines.append("## Detection & Analysis Findings")
     lines.append(f"- Anomaly Count: {detection.get('anomaly_count', 0)}")
-    lines.append(f"- IOC Count: {detection.get('ioc_count', 0)}")
+    ioc_count = detection.get("ioc_count", 0)
+    ioc_total_extracted = detection.get("ioc_count_total_extracted", 0)
+    if ioc_total_extracted > ioc_count:
+        lines.append(
+            f"- IOC Count: {ioc_count} curated of {ioc_total_extracted} total extracted"
+        )
+    else:
+        lines.append(f"- IOC Count: {ioc_count}")
     lines.append(f"- Tool Result Count: {detection.get('tool_result_count', 0)}")
     strongest = detection.get("strongest_compromise_indicators", [])
     if strongest:
         lines.append("")
-        lines.append("### Strongest Compromise Indicators")
+        lines.append("### Highest-Signal Anomaly Windows")
         for item in strongest:
             evidence_ids = ", ".join(item.get("evidence_ids", [])) or "Not available"
             lines.append(

@@ -61,7 +61,50 @@ def build_ioc_analysis(
         key=lambda item: (-item["_priority"], item["type"], item["value"]),
     )
 
-    for item in ranked:
+    selected = _select_type_diverse(ranked, limit=25)
+
+    for item in selected:
         item.pop("_priority", None)
 
-    return ranked[:25]
+    return selected
+
+
+def _select_type_diverse(
+    ranked: List[Dict[str, Any]], limit: int
+) -> List[Dict[str, Any]]:
+    """Pick up to ``limit`` IOCs while preserving type diversity.
+
+    A flat priority sort collapses to a single type when one type outranks the
+    others (e.g. sha256 base-priority beats md5), so a capped slice can drop an
+    entire type — e.g. keeping 25 sha256 and dropping 52 md5. Round-robin across
+    types (each already priority-sorted) keeps the curated set representative of
+    the extracted mix.
+    """
+    if len(ranked) <= limit:
+        return ranked
+
+    by_type: Dict[str, List[Dict[str, Any]]] = {}
+    for item in ranked:
+        by_type.setdefault(item["type"], []).append(item)
+
+    # Type order follows the highest-priority representative of each type.
+    type_order = sorted(
+        by_type,
+        key=lambda t: (-by_type[t][0]["_priority"], t),
+    )
+
+    selected: List[Dict[str, Any]] = []
+    cursors = {t: 0 for t in type_order}
+    while len(selected) < limit:
+        progressed = False
+        for ioc_type in type_order:
+            cursor = cursors[ioc_type]
+            if cursor < len(by_type[ioc_type]):
+                selected.append(by_type[ioc_type][cursor])
+                cursors[ioc_type] = cursor + 1
+                progressed = True
+                if len(selected) >= limit:
+                    break
+        if not progressed:
+            break
+    return selected
