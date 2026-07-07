@@ -42,7 +42,9 @@ class Settings(BaseSettings):
     # Threat Intelligence API Keys
     abusech_api_key: Optional[str] = None
     alienvault_otx_api_key: Optional[str] = None
+    # GreyNoise community API is no longer open; field kept for backward compat.
     greynoise_api_key: Optional[str] = None
+    abuseipdb_api_key: Optional[str] = None
     virustotal_api_key: Optional[str] = None
 
     # Runtime model paths. Keep these relative to the project root for Docker.
@@ -98,7 +100,6 @@ class Settings(BaseSettings):
     deeplog_medium_score_threshold: float = 0.70
     deeplog_target_recall: float = 0.80
     deeplog_optimization_metric: str = "f1"
-    deeplog_llm_filter_mode: str = "annotate"
     deeplog_calibration_min_precision: float = 0.65
     deeplog_calibration_max_fpr: float = 0.50
     deeplog_calibration_max_precision_recall_gap: float = 0.30
